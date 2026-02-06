@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Text;
 using System.Threading.Tasks;
 using Jira.Helpers;
@@ -19,7 +20,7 @@ internal sealed class JiraIssueListItem : ListItem
     private IDetails? _details;
     private bool _loadRequested;
 
-    public JiraIssueListItem(JiraIssue issue, IJiraService jiraService, IOpenCodeService openCodeService, IIssueTagFactory tagFactory)
+    public JiraIssueListItem(JiraIssue issue, IJiraService jiraService, IOpenCodeService openCodeService, IIssueTagFactory tagFactory, bool openCodeEnabled)
     {
         ArgumentNullException.ThrowIfNull(issue);
 
@@ -30,18 +31,25 @@ internal sealed class JiraIssueListItem : ListItem
         Subtitle = issue.Key;
         Tags = tagFactory?.CreateTags(issue) ?? [];
 
-        MoreCommands = [
+        var commands = new List<CommandContextItem>
+        {
             new CommandContextItem(new CopyTextCommand(BuildGitBranchCommand(issue.Summary)))
             {
                 Title = "Git branch",
                 Subtitle = "Copy git checkout -b ...",
             },
-            new CommandContextItem(new OpenCodeProjectPickerPage(_openCodeService, issue.Key, issue.Summary))
+        };
+
+        if (openCodeEnabled)
+        {
+            commands.Add(new CommandContextItem(new OpenCodeProjectPickerPage(_openCodeService, issue.Key, issue.Summary))
             {
                 Title = "New session",
                 Subtitle = "Choose project",
-            },
-        ];
+            });
+        }
+
+        MoreCommands = [.. commands];
     }
 
     private static string BuildGitBranchCommand(string summary)

@@ -19,7 +19,8 @@ internal sealed class SettingsManager : JsonSettingsManager, ISettingsOptions
     private readonly TextSetting _jiraEmail = new(Namespaced(nameof(JiraEmail)), "Jira user email", "Jira user email", "");
 
     private readonly TextSetting _openCodeAgent = new(Namespaced(nameof(OpenCodeAgent)), "OpenCode agent", "OpenCode agent", "");
-    private readonly TextSetting _openCodeServerAddress = new(Namespaced(nameof(OpenCodeServerAddress)), "OpenCode server address", "OpenCode server address", "http://127.0.0.1:4096");
+    private readonly TextSetting _openCodeServerHost = new(Namespaced(nameof(OpenCodeServerHost)), "OpenCode server host", "OpenCode server host", "127.0.0.1");
+    private readonly TextSetting _openCodeServerPort = new(Namespaced(nameof(OpenCodeServerPort)), "OpenCode server port", "OpenCode server port", "4096");
     public string JiraAPIkey => _jiraAPIkey.Value;
 
     public string JiraBaseUrl => _jiraBaseUrl.Value;
@@ -28,7 +29,9 @@ internal sealed class SettingsManager : JsonSettingsManager, ISettingsOptions
 
     public string OpenCodeAgent => _openCodeAgent.Value;
 
-    public string OpenCodeServerAddress => _openCodeServerAddress.Value;
+    public string OpenCodeServerHost => _openCodeServerHost.Value;
+
+    public string OpenCodeServerPort => _openCodeServerPort.Value;
 
     private static string SettingsJsonPath()
     {
@@ -48,7 +51,8 @@ internal sealed class SettingsManager : JsonSettingsManager, ISettingsOptions
         Settings.Add(_jiraEmail);
 
         Settings.Add(_openCodeAgent);
-        Settings.Add(_openCodeServerAddress);
+        Settings.Add(_openCodeServerHost);
+        Settings.Add(_openCodeServerPort);
 
         // Load settings from file upon initialization
         LoadSettings();

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Net.Http;
 using System.Net.Http.Headers;
@@ -169,18 +170,24 @@ internal sealed class OpenCodeApiClient : IOpenCodeApiClient
 
     private Uri GetNormalizedBaseUriOrThrow()
     {
-        var baseUrl = _settings.OpenCodeServerAddress?.Trim();
-        if (string.IsNullOrWhiteSpace(baseUrl))
+        var host = _settings.OpenCodeServerHost?.Trim();
+        if (string.IsNullOrWhiteSpace(host))
         {
-            throw new InvalidOperationException("OpenCode server address must be configured.");
+            throw new InvalidOperationException("OpenCode server host must be configured.");
         }
 
-        if (!Uri.TryCreate(baseUrl, UriKind.Absolute, out var baseUri))
+        var rawPort = _settings.OpenCodeServerPort?.Trim();
+        if (!int.TryParse(rawPort, NumberStyles.None, CultureInfo.InvariantCulture, out var port) || port < 1 || port > 65535)
         {
-            throw new InvalidOperationException("OpenCode server address must be an absolute URL.");
+            throw new InvalidOperationException("OpenCode server port must be a valid number between 1 and 65535.");
         }
 
-        return new Uri(baseUri.ToString().TrimEnd('/') + "/", UriKind.Absolute);
+        if (!Uri.TryCreate($"http://{host}:{port}/", UriKind.Absolute, out var baseUri))
+        {
+            throw new InvalidOperationException("OpenCode server host is invalid.");
+        }
+
+        return baseUri;
     }
 
     private static HttpContent CreateJsonContent(Action<Utf8JsonWriter> write)

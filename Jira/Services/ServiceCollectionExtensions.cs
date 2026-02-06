@@ -1,5 +1,7 @@
 using System;
+using Jira.Items;
 using Jira.Helpers;
+using Jira.Pages;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Jira.Services;
@@ -16,6 +18,8 @@ internal static class ServiceCollectionExtensions
         services.AddSingleton<SettingsManager>();
         services.AddSingleton<ISettingsOptions>(sp => sp.GetRequiredService<SettingsManager>());
         services.AddSingleton<IIssueTagFactory, IssueTagFactory>();
+        services.AddSingleton<IJiraIssueItemFactory, JiraIssueItemFactory>();
+        services.AddSingleton<IJiraPageFactory, JiraPageFactory>();
         services.AddTransient<JiraAuthHandler>();
         services.AddHttpClient<IJiraApiClient, JiraApiClient>()
             .ConfigureHttpClient(client => client.Timeout = TimeSpan.FromSeconds(30))
@@ -25,6 +29,7 @@ internal static class ServiceCollectionExtensions
 
         services.AddHttpClient<IOpenCodeApiClient, OpenCodeApiClient>()
             .ConfigureHttpClient(client => client.Timeout = TimeSpan.FromSeconds(30));
+        services.AddSingleton<IOpenCodeRuntimeService, OpenCodeRuntimeService>();
         services.AddSingleton<IOpenCodeService, OpenCodeService>();
 
         return services;

@@ -6,6 +6,7 @@ using System;
 using System.Runtime.InteropServices;
 using System.Threading;
 using Jira.Helpers;
+using Jira.Pages;
 using Jira.Services;
 using Microsoft.CommandPalette.Extensions;
 using Microsoft.Extensions.DependencyInjection;
@@ -26,11 +27,13 @@ public sealed partial class Jira : IExtension, IDisposable
         _serviceProvider = new ServiceCollection()
             .AddJiraApi()
             .BuildServiceProvider();
+
+        var openCodeRuntime = _serviceProvider.GetRequiredService<IOpenCodeRuntimeService>();
+        openCodeRuntime.Initialize();
+
         _provider = new JiraCommandsProvider(
-            _serviceProvider.GetRequiredService<IJiraService>(),
-            _serviceProvider.GetRequiredService<IIssueTagFactory>(),
             _serviceProvider.GetRequiredService<SettingsManager>(),
-            _serviceProvider.GetRequiredService<IOpenCodeService>());
+            _serviceProvider.GetRequiredService<IJiraPageFactory>());
     }
 
     public object? GetProvider(ProviderType providerType)

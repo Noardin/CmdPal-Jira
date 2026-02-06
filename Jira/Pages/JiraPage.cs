@@ -2,7 +2,6 @@
 // The Microsoft Corporation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information.
 
-using Jira.Helpers;
 using Jira.Pages;
 using Jira.Services;
 using Microsoft.CommandPalette.Extensions;
@@ -14,14 +13,12 @@ namespace Jira;
 internal sealed partial class JiraPage : ListPage
 {
     private readonly IJiraService _jiraService;
-    private readonly IIssueTagFactory _tagFactory;
-    private readonly IOpenCodeService _openCodeService;
+    private readonly IJiraPageFactory _jiraPageFactory;
 
-    public JiraPage(IJiraService jiraService, IIssueTagFactory tagFactory, IOpenCodeService openCodeService)
+    public JiraPage(IJiraService jiraService, IJiraPageFactory jiraPageFactory)
     {
         _jiraService = jiraService;
-        _tagFactory = tagFactory ?? throw new ArgumentNullException(nameof(tagFactory));
-        _openCodeService = openCodeService ?? throw new ArgumentNullException(nameof(openCodeService));
+        _jiraPageFactory = jiraPageFactory ?? throw new ArgumentNullException(nameof(jiraPageFactory));
         Icon = IconHelpers.FromRelativePath("Assets\\StoreLogo.png");
         Title = "Jira";
         Name = "Open";
@@ -31,7 +28,7 @@ internal sealed partial class JiraPage : ListPage
     {
         return [
             new ListItem(new AllProjectsPage(_jiraService)) { Title = "All projects" },
-            new ListItem(new MyIssuesPage(_jiraService, _tagFactory, _openCodeService)) {Title = "My tickets"}
+            new ListItem(_jiraPageFactory.CreateMyIssuesPage()) {Title = "My tickets"}
         ];
     }
 }

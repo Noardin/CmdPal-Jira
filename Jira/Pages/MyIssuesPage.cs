@@ -10,27 +10,25 @@ using System.Linq;
 
 namespace Jira.Pages
 {
-    internal class MyIssuesPage : ListPage
+    internal sealed class MyIssuesPage : ListPage
     {
         private readonly IJiraService _jiraService;
-        private readonly IIssueTagFactory _tagFactory;
-        private readonly IOpenCodeService _openCodeService;
+        private readonly IJiraIssueItemFactory _issueItemFactory;
         private IReadOnlyList<JiraIssue> _issues = new List<JiraIssue>();
         private object _lock = new object();
         public override bool ShowDetails => true;
         
-        public MyIssuesPage(IJiraService jiraService, IIssueTagFactory tagFactory, IOpenCodeService openCodeService)
+        public MyIssuesPage(IJiraService jiraService, IJiraIssueItemFactory issueItemFactory)
         {
             _jiraService = jiraService;
-            _tagFactory = tagFactory ?? throw new ArgumentNullException(nameof(tagFactory));
-            _openCodeService = openCodeService ?? throw new ArgumentNullException(nameof(openCodeService));
+            _issueItemFactory = issueItemFactory ?? throw new ArgumentNullException(nameof(issueItemFactory));
             BuildProjects();
         }
 
         public override IListItem[] GetItems()
         {
-
-            return _issues.Select(issue => new JiraIssueListItem(issue, _jiraService, _openCodeService, _tagFactory)).ToArray();
+            
+            return _issues.Select(issue => _issueItemFactory.CreateIssueItem(issue)).ToArray();
         }
 
         private async void BuildProjects()

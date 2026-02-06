@@ -7,6 +7,7 @@ namespace Jira.Helpers
         string JiraEmail { get; }
 
         string OpenCodeAgent { get; }
-        string OpenCodeServerAddress { get; }
+        string OpenCodeServerHost { get; }
+        string OpenCodeServerPort { get; }
     }
 }

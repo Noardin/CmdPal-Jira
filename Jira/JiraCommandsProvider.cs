@@ -5,30 +5,27 @@
 using System;
 using Jira.Helpers;
 using Jira.Pages;
-using Jira.Services;
 using Microsoft.CommandPalette.Extensions;
 using Microsoft.CommandPalette.Extensions.Toolkit;
 
 namespace Jira;
 
-internal partial class JiraCommandsProvider : CommandProvider
+internal sealed partial class JiraCommandsProvider : CommandProvider
 {
     private readonly ICommandItem[] _commands;
     private readonly SettingsManager _settingsManager;
 
-    public JiraCommandsProvider(IJiraService jiraService, IIssueTagFactory tagFactory, SettingsManager settingsManager, IOpenCodeService openCodeService)
+    public JiraCommandsProvider(SettingsManager settingsManager, IJiraPageFactory jiraPageFactory)
     {
-        ArgumentNullException.ThrowIfNull(jiraService);
-        ArgumentNullException.ThrowIfNull(tagFactory);
         ArgumentNullException.ThrowIfNull(settingsManager);
-        ArgumentNullException.ThrowIfNull(openCodeService);
+        ArgumentNullException.ThrowIfNull(jiraPageFactory);
 
         _settingsManager = settingsManager;
         DisplayName = "Jira";
         Icon = IconHelpers.FromRelativePath("Assets\\StoreLogo.png");
         _commands = [
-            new CommandItem(new JiraPage(jiraService, tagFactory, openCodeService)) { Title = DisplayName },
-            new CommandItem(new MyIssuesPage(jiraService, tagFactory, openCodeService)) { Title = "My Issues"},
+            new CommandItem(jiraPageFactory.CreateJiraPage()) { Title = DisplayName },
+            new CommandItem(jiraPageFactory.CreateMyIssuesPage()) { Title = "My Issues"},
         ];
 
         Settings = _settingsManager.Settings;

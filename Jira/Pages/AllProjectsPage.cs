@@ -7,7 +7,7 @@ using System.Linq;
 
 namespace Jira.Pages
 {
-    internal partial class AllProjectsPage : ListPage
+    internal sealed partial class AllProjectsPage : ListPage
     {
         private readonly IJiraService _jiraService;
         private IReadOnlyList<JiraProject> _projects = new List<JiraProject>();
