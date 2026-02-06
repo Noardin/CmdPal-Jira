@@ -144,30 +144,13 @@ internal sealed class OpenCodeApiClient : IOpenCodeApiClient
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
     }
 
-    public async Task<string> CreateShareUrlAsync(string sessionId, CancellationToken cancellationToken = default)
+    public string CreateSessionUrl(string sessionId, string projectWorktree)
     {
-        if (string.IsNullOrWhiteSpace(sessionId))
-        {
-            throw new ArgumentException("Session id is required.", nameof(sessionId));
-        }
-
-        using var request = new HttpRequestMessage(HttpMethod.Post, BuildApiUri($"session/{Uri.EscapeDataString(sessionId)}/share"));
-        using var document = await SendForJsonAsync(request, cancellationToken).ConfigureAwait(false);
-
-        if (!document.RootElement.TryGetProperty("share", out var shareObj) ||
-            !shareObj.TryGetProperty("url", out var shareUrlProp))
-        {
-            throw new OpenCodeApiException("OpenCode share url missing.");
-        }
-
-        var shareUrl = shareUrlProp.GetString();
-        if (string.IsNullOrWhiteSpace(shareUrl))
-        {
-            throw new OpenCodeApiException("OpenCode share url is empty.");
-        }
-
-        return shareUrl;
+        var bytes = Encoding.UTF8.GetBytes(projectWorktree);
+        string encodedWorktree = Convert.ToBase64String(bytes);
+        return BuildApiUri($"{encodedWorktree}/session/{sessionId}").AbsoluteUri;
     }
+    
 
     private async Task<JsonDocument> SendForJsonAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
@@ -238,4 +221,5 @@ internal sealed class OpenCodeApiClient : IOpenCodeApiClient
 
         return value.ValueKind == JsonValueKind.String ? value.GetString() ?? string.Empty : value.ToString();
     }
+
 }

@@ -14,5 +14,5 @@ internal interface IOpenCodeApiClient
 
     Task SendTextMessageAsync(string sessionId, string agent, string text, string projectWorktree, CancellationToken cancellationToken = default);
 
-    Task<string> CreateShareUrlAsync(string sessionId, CancellationToken cancellationToken = default);
+    string CreateSessionUrl(string sessionId, string projectWorktree);
 }

@@ -37,7 +37,7 @@ internal sealed class OpenCodeProjectPickerPage : ListPage
                 .OrderBy(p => p.Name, StringComparer.OrdinalIgnoreCase)
                 .Select(p => new ListItem(new CreateOpenCodeSessionCommand(_openCodeService, _issueKey, _issueSummary, p.Worktree))
                 {
-                    Title = string.IsNullOrWhiteSpace(p.Name) ? p.Worktree : p.Name,
+                    Title = BuildProjectName(p),
                     Subtitle = p.Worktree,
                 })
                 .ToArray();
@@ -59,6 +59,12 @@ internal sealed class OpenCodeProjectPickerPage : ListPage
         {
             IsLoading = false;
         }
+    }
+
+    private static string BuildProjectName(OpenCodeProject project)
+    {
+        if (project.Id == "global") return "global";
+        return string.IsNullOrWhiteSpace(project.Name) ? project.Worktree : project.Name;
     }
 
     private sealed class CreateOpenCodeSessionCommand : InvokableCommand

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Jira.Helpers;
@@ -45,6 +46,6 @@ internal sealed class OpenCodeService : IOpenCodeService
 
         var sessionId = await _apiClient.CreateSessionAsync(title, projectWorktree, cancellationToken).ConfigureAwait(false);
         await _apiClient.SendTextMessageAsync(sessionId, agent, issueKey, projectWorktree, cancellationToken).ConfigureAwait(false);
-        return await _apiClient.CreateShareUrlAsync(sessionId, cancellationToken).ConfigureAwait(false);
+        return _apiClient.CreateSessionUrl(sessionId, projectWorktree);
     }
 }
