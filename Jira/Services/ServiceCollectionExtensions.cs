@@ -2,6 +2,7 @@ using System;
 using Jira.Items;
 using Jira.Helpers;
 using Jira.Pages;
+using Jira.Services.Mappers;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Jira.Services;
@@ -18,6 +19,9 @@ internal static class ServiceCollectionExtensions
         services.AddSingleton<SettingsManager>();
         services.AddSingleton<ISettingsOptions>(sp => sp.GetRequiredService<SettingsManager>());
         services.AddSingleton<IIssueTagFactory, IssueTagFactory>();
+        services.AddSingleton<IAdfDescriptionRenderer, JiraAdfDescriptionRenderer>();
+        services.AddSingleton<IJiraIssueBrowseUrlBuilder, JiraIssueBrowseUrlBuilder>();
+        services.AddSingleton<IJiraDtoMapper, JiraDtoMapper>();
         services.AddSingleton<IJiraIssueItemFactory, JiraIssueItemFactory>();
         services.AddSingleton<IJiraPageFactory, JiraPageFactory>();
         services.AddTransient<JiraAuthHandler>();

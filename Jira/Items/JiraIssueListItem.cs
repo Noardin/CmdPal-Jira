@@ -30,6 +30,7 @@ internal sealed class JiraIssueListItem : ListItem
         Title = issue.Summary;
         Subtitle = issue.Key;
         Tags = tagFactory?.CreateTags(issue) ?? [];
+        Command = new OpenUrlCommand(issue.BrowseUrl);
 
         var commands = new List<CommandContextItem>
         {

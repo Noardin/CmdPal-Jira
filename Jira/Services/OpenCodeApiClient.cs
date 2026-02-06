@@ -1,14 +1,15 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.IO;
 using System.Net.Http;
-using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
 using System.Threading;
 using System.Threading.Tasks;
 using Jira.Helpers;
+using Jira.Services.Dto;
+using Jira.Services.Mappers;
 using Jira.Services.Models;
 
 namespace Jira.Services;
@@ -26,35 +27,26 @@ internal sealed class OpenCodeApiClient : IOpenCodeApiClient
 
     public async Task<IReadOnlyList<OpenCodeProject>> GetProjectsAsync(CancellationToken cancellationToken = default)
     {
-        using var request = new HttpRequestMessage(HttpMethod.Get, BuildApiUri("project"));
+        var projects = await GetAsync(
+            "project",
+            OpenCodeJsonSerializerContext.Default.ListOpenCodeProjectDto,
+            cancellationToken).ConfigureAwait(false);
 
-        using var document = await SendForJsonAsync(request, cancellationToken).ConfigureAwait(false);
-
-        if (document.RootElement.ValueKind != JsonValueKind.Array)
+        if (projects is null || projects.Count == 0)
         {
             return Array.Empty<OpenCodeProject>();
         }
 
-        var results = new List<OpenCodeProject>();
-        foreach (var element in document.RootElement.EnumerateArray())
+        var results = new List<OpenCodeProject>(projects.Count);
+        foreach (var project in projects)
         {
-            if (element.ValueKind != JsonValueKind.Object)
+            var mapped = OpenCodeDtoMapper.ToDomain(project);
+            if (mapped is null)
             {
                 continue;
             }
 
-            var worktree = GetString(element, "worktree");
-            if (string.IsNullOrWhiteSpace(worktree))
-            {
-                continue;
-            }
-
-            results.Add(new OpenCodeProject
-            {
-                Id = GetString(element, "id"),
-                Name = GetString(element, "name"),
-                Worktree = worktree,
-            });
+            results.Add(mapped);
         }
 
         return results;
@@ -72,26 +64,19 @@ internal sealed class OpenCodeApiClient : IOpenCodeApiClient
             throw new ArgumentException("Project worktree is required.", nameof(projectWorktree));
         }
 
-        using var request = new HttpRequestMessage(
-            HttpMethod.Post,
-            BuildApiUri($"session?directory={Uri.EscapeDataString(projectWorktree)}"))
+        var payload = new OpenCodeCreateSessionRequestDto
         {
-            Content = CreateJsonContent(writer =>
-            {
-                writer.WriteStartObject();
-                writer.WriteString("title", title);
-                writer.WriteEndObject();
-            }),
+            Title = title,
         };
 
-        using var document = await SendForJsonAsync(request, cancellationToken).ConfigureAwait(false);
+        var response = await PostAsync(
+            $"session?directory={Uri.EscapeDataString(projectWorktree)}",
+            payload,
+            OpenCodeJsonSerializerContext.Default.OpenCodeCreateSessionRequestDto,
+            OpenCodeJsonSerializerContext.Default.OpenCodeCreateSessionResponseDto,
+            cancellationToken).ConfigureAwait(false);
 
-        if (!document.RootElement.TryGetProperty("id", out var idProp))
-        {
-            throw new OpenCodeApiException("OpenCode create session returned no id.");
-        }
-
-        var sessionId = idProp.GetString();
+        var sessionId = response?.Id;
         if (string.IsNullOrWhiteSpace(sessionId))
         {
             throw new OpenCodeApiException("OpenCode session id is empty.");
@@ -122,27 +107,24 @@ internal sealed class OpenCodeApiClient : IOpenCodeApiClient
             throw new ArgumentException("Project worktree is required.", nameof(projectWorktree));
         }
 
-        using var request = new HttpRequestMessage(
-            HttpMethod.Post,
-            BuildApiUri($"session/{Uri.EscapeDataString(sessionId)}/message?directory={Uri.EscapeDataString(projectWorktree)}"))
+        var payload = new OpenCodeSendMessageRequestDto
         {
-            Content = CreateJsonContent(writer =>
-            {
-                writer.WriteStartObject();
-                writer.WriteString("agent", agent);
-                writer.WritePropertyName("parts");
-                writer.WriteStartArray();
-                writer.WriteStartObject();
-                writer.WriteString("type", "text");
-                writer.WriteString("text", text);
-                writer.WriteEndObject();
-                writer.WriteEndArray();
-                writer.WriteEndObject();
-            }),
+            Agent = agent,
+            Parts =
+            [
+                new OpenCodeMessagePartDto
+                {
+                    Type = "text",
+                    Text = text,
+                },
+            ],
         };
 
-        using var response = await _httpClient.SendAsync(request, cancellationToken).ConfigureAwait(false);
-        await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
+        await PostNoResponseAsync(
+            $"session/{Uri.EscapeDataString(sessionId)}/message?directory={Uri.EscapeDataString(projectWorktree)}",
+            payload,
+            OpenCodeJsonSerializerContext.Default.OpenCodeSendMessageRequestDto,
+            cancellationToken).ConfigureAwait(false);
     }
 
     public string CreateSessionUrl(string sessionId, string projectWorktree)
@@ -153,13 +135,49 @@ internal sealed class OpenCodeApiClient : IOpenCodeApiClient
     }
     
 
-    private async Task<JsonDocument> SendForJsonAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    private async Task<T?> GetAsync<T>(string relativePath, JsonTypeInfo<T> responseTypeInfo, CancellationToken cancellationToken)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, BuildApiUri(relativePath));
+        return await SendForObjectAsync(request, responseTypeInfo, cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task<TResponse?> PostAsync<TRequest, TResponse>(
+        string relativePath,
+        TRequest payload,
+        JsonTypeInfo<TRequest> requestTypeInfo,
+        JsonTypeInfo<TResponse> responseTypeInfo,
+        CancellationToken cancellationToken)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, BuildApiUri(relativePath))
+        {
+            Content = new StringContent(JsonSerializer.Serialize(payload, requestTypeInfo), Encoding.UTF8, "application/json"),
+        };
+
+        return await SendForObjectAsync(request, responseTypeInfo, cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task PostNoResponseAsync<TRequest>(
+        string relativePath,
+        TRequest payload,
+        JsonTypeInfo<TRequest> requestTypeInfo,
+        CancellationToken cancellationToken)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, BuildApiUri(relativePath))
+        {
+            Content = new StringContent(JsonSerializer.Serialize(payload, requestTypeInfo), Encoding.UTF8, "application/json"),
+        };
+
+        using var response = await _httpClient.SendAsync(request, cancellationToken).ConfigureAwait(false);
+        await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task<T?> SendForObjectAsync<T>(HttpRequestMessage request, JsonTypeInfo<T> responseTypeInfo, CancellationToken cancellationToken)
     {
         using var response = await _httpClient.SendAsync(request, cancellationToken).ConfigureAwait(false);
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
 
         await using var contentStream = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
-        return await JsonDocument.ParseAsync(contentStream, cancellationToken: cancellationToken).ConfigureAwait(false);
+        return await JsonSerializer.DeserializeAsync(contentStream, responseTypeInfo, cancellationToken).ConfigureAwait(false);
     }
 
     private Uri BuildApiUri(string relativePath)
@@ -190,18 +208,6 @@ internal sealed class OpenCodeApiClient : IOpenCodeApiClient
         return baseUri;
     }
 
-    private static HttpContent CreateJsonContent(Action<Utf8JsonWriter> write)
-    {
-        using var ms = new MemoryStream();
-        using var writer = new Utf8JsonWriter(ms);
-        write(writer);
-        writer.Flush();
-
-        var content = new ByteArrayContent(ms.ToArray());
-        content.Headers.ContentType = new MediaTypeHeaderValue("application/json") { CharSet = "utf-8" };
-        return content;
-    }
-
     private static async Task EnsureSuccessAsync(HttpResponseMessage response, CancellationToken cancellationToken)
     {
         if (response.IsSuccessStatusCode)
@@ -212,21 +218,6 @@ internal sealed class OpenCodeApiClient : IOpenCodeApiClient
         var body = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
         var trimmed = body.Length > 2048 ? body.Substring(0, 2048) : body;
         throw new OpenCodeApiException(response.StatusCode, $"OpenCode API request failed ({(int)response.StatusCode}). {trimmed}");
-    }
-
-    private static string GetString(JsonElement element, string propertyName)
-    {
-        if (element.ValueKind != JsonValueKind.Object)
-        {
-            return string.Empty;
-        }
-
-        if (!element.TryGetProperty(propertyName, out var value))
-        {
-            return string.Empty;
-        }
-
-        return value.ValueKind == JsonValueKind.String ? value.GetString() ?? string.Empty : value.ToString();
     }
 
 }

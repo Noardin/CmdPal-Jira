@@ -27,8 +27,13 @@ namespace Jira.Pages
 
         public override IListItem[] GetItems()
         {
-            
-            return _issues.Select(issue => _issueItemFactory.CreateIssueItem(issue)).ToArray();
+            var issueGroups = _issues.GroupBy(issue => issue.EpicIssue?.Key ?? "None").OrderBy(group => group.Key == "None").ThenBy(group => group.Key);
+            var separatedItems = issueGroups.SelectMany(group => {
+                var items = group.Select(_issueItemFactory.CreateIssueItem);
+                var title = group.First().EpicIssue?.DisplayName ?? "No Epic";
+                return new Section( title, [.. items]);
+            });
+            return [.. separatedItems];
         }
 
         private async void BuildProjects()

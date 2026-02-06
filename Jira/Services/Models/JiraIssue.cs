@@ -19,4 +19,7 @@ internal sealed class JiraIssue
     public string AssigneeDisplayName { get; init; } = string.Empty;
 
     public string BrowseUrl { get; init; } = string.Empty;
+
+    public Epic? EpicIssue { get; init; }
+    internal sealed record Epic(string Key, string DisplayName);
 }
