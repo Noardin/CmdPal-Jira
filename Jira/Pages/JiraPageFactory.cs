@@ -1,7 +1,8 @@
-using System;
+using Jira.Helpers.Filters;
 using Jira.Items;
 using Jira.Services;
 using Microsoft.CommandPalette.Extensions;
+using System;
 
 namespace Jira.Pages;
 
@@ -23,6 +24,6 @@ internal sealed class JiraPageFactory : IJiraPageFactory
 
     public ICommand CreateMyIssuesPage()
     {
-        return new MyIssuesPage(_jiraService, _issueItemFactory);
+        return new MyIssuesPage(_jiraService, _issueItemFactory, new IssuePageFilters());
     }
 }

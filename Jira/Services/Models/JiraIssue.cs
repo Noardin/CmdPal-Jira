@@ -1,6 +1,6 @@
 namespace Jira.Services.Models;
 
-internal sealed class JiraIssue
+public sealed class JiraIssue
 {
     public string Key { get; init; } = string.Empty;
 
@@ -21,5 +21,5 @@ internal sealed class JiraIssue
     public string BrowseUrl { get; init; } = string.Empty;
 
     public Epic? EpicIssue { get; init; }
-    internal sealed record Epic(string Key, string DisplayName);
+    public sealed record Epic(string Key, string DisplayName);
 }
