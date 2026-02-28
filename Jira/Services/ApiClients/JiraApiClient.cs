@@ -19,7 +19,7 @@ internal sealed class JiraApiClient : IJiraApiClient
 {
     //customfield_10000 - development
     private static readonly string[] IssueFields = new[] { "summary", "project", "status", "assignee", "priority", "parent", "customfield_10000" };
-    private static readonly string[] IssueDetailFields = new[] { "summary", "project", "status", "assignee", "description", "priority" };
+    private static readonly string[] IssueDetailFields = new[] { "summary", "project", "status", "assignee", "description", "priority", "customfield_10000" };
     private static readonly string IssueDetailFieldsCsv = IssueDetailFields.Aggregate((acc, field) => acc + "," + field);
     private readonly HttpClient _httpClient;
     private readonly ISettingsOptions _settings;
@@ -124,6 +124,39 @@ internal sealed class JiraApiClient : IJiraApiClient
             cancellationToken).ConfigureAwait(false);
 
         return dto is null ? null : _mapper.ToDomain(dto);
+    }
+
+    public async Task<IReadOnlyList<JiraPullRequest>> GetIssuePullRequestsAsync(
+        string issueId,
+        JiraDevelopmentApplicationType applicationType,
+        CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(issueId))
+        {
+            throw new ArgumentException("Issue id is required.", nameof(issueId));
+        }
+
+        if (applicationType == JiraDevelopmentApplicationType.None)
+        {
+            throw new ArgumentException("Application type is required.", nameof(applicationType));
+        }
+
+        var normalizedApplicationType = applicationType switch
+        {
+            JiraDevelopmentApplicationType.Bitbucket => "bitbucket",
+            JiraDevelopmentApplicationType.GitHub => "github",
+            _ => throw new ArgumentOutOfRangeException(nameof(applicationType), applicationType, "Unsupported application type."),
+        };
+
+        var relativePath =
+            $"rest/dev-status/1.0/issue/detail?issueId={Uri.EscapeDataString(issueId)}&applicationType={Uri.EscapeDataString(normalizedApplicationType)}&dataType=pullrequest";
+
+        var response = await GetAsync<JiraDevStatusIssueDetailResponseDto>(
+            relativePath,
+            JiraJsonSerializerContext.Default.JiraDevStatusIssueDetailResponseDto,
+            cancellationToken).ConfigureAwait(false);
+
+        return _mapper.ToDomain(response);
     }
 
     private async Task<T?> GetAsync<T>(string relativePath, JsonTypeInfo<T> typeInfo, CancellationToken cancellationToken)

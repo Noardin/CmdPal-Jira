@@ -19,11 +19,21 @@ internal sealed class JiraPageFactory : IJiraPageFactory
 
     public ICommand CreateJiraPage()
     {
-        return new JiraPage(_jiraService, this);
+        return new JiraPage(this);
     }
 
     public ICommand CreateMyIssuesPage()
     {
         return new MyIssuesPage(_jiraService, _issueItemFactory, new IssuePageFilters());
+    }
+
+    public ICommand CreatePendingReleaseIssuesPage()
+    {
+        return new MyPendingReleaseIssuesPage(_jiraService, _issueItemFactory, new IssuePageFilters());
+    }
+
+    public ICommand CreateProjectsPage()
+    {
+        return new AllProjectsPage(_jiraService);
     }
 }

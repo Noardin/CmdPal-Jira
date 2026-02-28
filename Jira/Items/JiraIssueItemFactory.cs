@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Jira.Helpers;
 using Jira.Services;
 using Jira.Services.Models;
@@ -28,5 +29,10 @@ internal sealed class JiraIssueItemFactory : IJiraIssueItemFactory
     public IListItem CreateIssueItem(JiraIssue issue)
     {
         return new JiraIssueListItem(issue, _jiraService, _openCodeService, _tagFactory, _openCodeRuntimeService.IsAvailable);
+    }
+
+    public IListItem CreatePRIssueItem(JiraIssue issue, IReadOnlyList<JiraPullRequest> issuePullRequests)
+    {
+        return new JiraIssuePullRequestListItem(issue, issuePullRequests, _jiraService, _tagFactory);
     }
 }

@@ -12,12 +12,10 @@ namespace Jira;
 
 internal sealed partial class JiraPage : ListPage
 {
-    private readonly IJiraService _jiraService;
     private readonly IJiraPageFactory _jiraPageFactory;
 
-    public JiraPage(IJiraService jiraService, IJiraPageFactory jiraPageFactory)
+    public JiraPage(IJiraPageFactory jiraPageFactory)
     {
-        _jiraService = jiraService;
         _jiraPageFactory = jiraPageFactory ?? throw new ArgumentNullException(nameof(jiraPageFactory));
         Icon = IconHelpers.FromRelativePath("Assets\\StoreLogo.png");
         Title = "Jira";
@@ -27,7 +25,7 @@ internal sealed partial class JiraPage : ListPage
     public override IListItem[] GetItems()
     {
         return [
-            new ListItem(new AllProjectsPage(_jiraService)) { Title = "All projects" },
+            new ListItem(_jiraPageFactory.CreateProjectsPage()) { Title = "All projects" },
             new ListItem(_jiraPageFactory.CreateMyIssuesPage()) {Title = "My tickets"}
         ];
     }

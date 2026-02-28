@@ -8,6 +8,7 @@ namespace Jira.Services.Dto;
 [JsonSerializable(typeof(JiraIssueSearchResponseDto))]
 [JsonSerializable(typeof(JiraIssueDto))]
 [JsonSerializable(typeof(JiraSearchJqlRequestDto))]
+[JsonSerializable(typeof(JiraDevStatusIssueDetailResponseDto))]
 internal partial class JiraJsonSerializerContext : JsonSerializerContext
 {
 }

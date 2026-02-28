@@ -28,13 +28,13 @@ internal sealed class JiraService : IJiraService
             throw new ArgumentException("Project key is required.", nameof(projectKey));
         }
 
-        var jql = $"project = {projectKey} ORDER BY updated DESC";
+        var jql = $"project = {projectKey} AND updated >= -2M ORDER BY updated DESC";
         return _apiClient.SearchIssuesAsync(jql, cancellationToken: cancellationToken);
     }
 
     public Task<IReadOnlyList<JiraIssue>> GetMyIssuesAsync(CancellationToken cancellationToken = default)
     {
-        var jql = "assignee = currentUser() and status NOT IN (\"Resolved\", \"Closed\", \"Realized\") ORDER BY updated DESC";
+        var jql = "assignee = currentUser() and status NOT IN (\"Resolved\", \"Closed\", \"Realized\") AND updated >= -2M ORDER BY updated DESC";
         return _apiClient.SearchIssuesAsync(jql, cancellationToken: cancellationToken);
     }
 
@@ -46,5 +46,24 @@ internal sealed class JiraService : IJiraService
         }
 
         return _apiClient.GetIssueAsync(issueIdOrKey, cancellationToken);
+    }
+
+    public Task<IReadOnlyList<JiraPullRequest>> GetIssuePullRequestsAsync(
+        string issueId,
+        JiraDevelopmentApplicationType applicationType,
+        CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(issueId))
+        {
+            throw new ArgumentException("Issue id is required.", nameof(issueId));
+        }
+
+        return _apiClient.GetIssuePullRequestsAsync(issueId, applicationType, cancellationToken);
+    }
+
+    public Task<IReadOnlyList<JiraIssue>> GetIssuesPendingReleaseAsync(CancellationToken cancellationToken = default)
+    {
+        var jql = "assignee = currentUser() and status IN (\"Resolved\", \"Under review\") AND updated >= -2M ORDER BY updated DESC";
+        return _apiClient.SearchIssuesAsync(jql, cancellationToken: cancellationToken);
     }
 }

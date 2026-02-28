@@ -8,4 +8,6 @@ internal interface IJiraDtoMapper
     JiraProject ToDomain(JiraProjectDto? dto);
 
     JiraIssue ToDomain(JiraIssueDto? dto);
+
+    IReadOnlyList<JiraPullRequest> ToDomain(JiraDevStatusIssueDetailResponseDto? dto);
 }

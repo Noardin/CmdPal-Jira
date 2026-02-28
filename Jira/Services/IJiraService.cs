@@ -15,4 +15,8 @@ internal interface IJiraService
 
     Task<JiraIssue?> GetIssueAsync(string issueIdOrKey, CancellationToken cancellationToken = default);
 
+    Task<IReadOnlyList<JiraIssue>> GetIssuesPendingReleaseAsync(CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<JiraPullRequest>> GetIssuePullRequestsAsync(string issueId, JiraDevelopmentApplicationType applicationType, CancellationToken cancellationToken = default);
+
 }
