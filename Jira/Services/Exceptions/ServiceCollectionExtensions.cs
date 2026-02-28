@@ -4,8 +4,9 @@ using Jira.Helpers;
 using Jira.Pages;
 using Jira.Services.Mappers;
 using Microsoft.Extensions.DependencyInjection;
+using Jira.Services.ApiClients;
 
-namespace Jira.Services;
+namespace Jira.Services.Exceptions;
 
 internal static class ServiceCollectionExtensions
 {

@@ -4,6 +4,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Jira.Helpers;
+using Jira.Services.ApiClients;
 using Jira.Services.Models;
 
 namespace Jira.Services;

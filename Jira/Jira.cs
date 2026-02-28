@@ -8,6 +8,7 @@ using System.Threading;
 using Jira.Helpers;
 using Jira.Pages;
 using Jira.Services;
+using Jira.Services.Exceptions;
 using Microsoft.CommandPalette.Extensions;
 using Microsoft.Extensions.DependencyInjection;
 

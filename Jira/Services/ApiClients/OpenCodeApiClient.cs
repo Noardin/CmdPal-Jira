@@ -12,7 +12,7 @@ using Jira.Services.Dto;
 using Jira.Services.Mappers;
 using Jira.Services.Models;
 
-namespace Jira.Services;
+namespace Jira.Services.ApiClients;
 
 internal sealed class OpenCodeApiClient : IOpenCodeApiClient
 {

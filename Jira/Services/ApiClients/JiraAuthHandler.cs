@@ -6,7 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Jira.Helpers;
 
-namespace Jira.Services;
+namespace Jira.Services.ApiClients;
 
 internal sealed class JiraAuthHandler : DelegatingHandler
 {

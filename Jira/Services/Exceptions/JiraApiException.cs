@@ -1,7 +1,7 @@
 using System;
 using System.Net;
 
-namespace Jira.Services;
+namespace Jira.Services.Exceptions;
 
 internal sealed class JiraApiException : Exception
 {

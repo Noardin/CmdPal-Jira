@@ -9,14 +9,16 @@ using System.Threading;
 using System.Threading.Tasks;
 using Jira.Helpers;
 using Jira.Services.Dto;
+using Jira.Services.Exceptions;
 using Jira.Services.Mappers;
 using Jira.Services.Models;
 
-namespace Jira.Services;
+namespace Jira.Services.ApiClients;
 
 internal sealed class JiraApiClient : IJiraApiClient
 {
-    private static readonly string[] IssueFields = new[] { "summary", "project", "status", "assignee", "priority", "parent" };
+    //customfield_10000 - development
+    private static readonly string[] IssueFields = new[] { "summary", "project", "status", "assignee", "priority", "parent", "customfield_10000" };
     private static readonly string[] IssueDetailFields = new[] { "summary", "project", "status", "assignee", "description", "priority" };
     private static readonly string IssueDetailFieldsCsv = IssueDetailFields.Aggregate((acc, field) => acc + "," + field);
     private readonly HttpClient _httpClient;

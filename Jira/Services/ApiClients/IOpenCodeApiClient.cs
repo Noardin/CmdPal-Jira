@@ -1,10 +1,9 @@
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-
 using Jira.Services.Models;
 
-namespace Jira.Services;
+namespace Jira.Services.ApiClients;
 
 internal interface IOpenCodeApiClient
 {
