@@ -53,7 +53,7 @@ internal sealed class JiraDtoMapper : IJiraDtoMapper
         };
     }
 
-    public IReadOnlyList<JiraPullRequest> ToDomain(JiraDevStatusIssueDetailResponseDto? dto)
+    public IReadOnlyList<JiraPullRequest> ToDomain(JiraDevStatusIssueDetailResponseDto? dto, string issueId)
     {
         if (dto?.Detail is null || dto.Detail.Count == 0)
         {
@@ -72,6 +72,7 @@ internal sealed class JiraDtoMapper : IJiraDtoMapper
             {
                 pullRequests.Add(new JiraPullRequest
                 {
+                    IssueId = issueId,
                     Id = pullRequest?.Id ?? string.Empty,
                     Name = pullRequest?.Name ?? string.Empty,
                     Status = pullRequest?.Status ?? string.Empty,

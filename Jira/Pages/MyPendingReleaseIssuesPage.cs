@@ -23,12 +23,17 @@ namespace Jira.Pages
 
             _jiraService = jiraService;
             _issueItemFactory = issueItemFactory ?? throw new ArgumentNullException(nameof(issueItemFactory));
+            Initialize();
 
         }
 
         protected override IListItem CreateIssueItem(JiraIssue issue)
         {
-            return _issueItemFactory.CreateIssueItem(issue);
+            if (!_issuesPullRequestsMap.TryGetValue(issue.Id, out var pullRequests))
+            {
+                pullRequests = new List<JiraPullRequest>();
+            }
+            return _issueItemFactory.CreatePRIssueItem(issue, pullRequests);
         }
 
         protected override async Task<IReadOnlyList<JiraIssue>> GetIssues()
@@ -53,6 +58,8 @@ namespace Jira.Pages
 
         private async Task<(string, IReadOnlyList<JiraPullRequest>)> GetIssuePullRequests(JiraIssue issue)
         {
+            if (issue.Id == null) throw new ArgumentNullException(nameof(issue));
+            if (issue.DevelopmentApplicationType == JiraDevelopmentApplicationType.None) return (issue.Id, new List<JiraPullRequest>()); 
             var pullRequest = await _jiraService.GetIssuePullRequestsAsync(issue.Id, issue.DevelopmentApplicationType);
 
             return (issue.Id, pullRequest);

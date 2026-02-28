@@ -26,6 +26,7 @@ internal sealed partial class JiraCommandsProvider : CommandProvider
         _commands = [
             new CommandItem(jiraPageFactory.CreateJiraPage()) { Title = DisplayName },
             new CommandItem(jiraPageFactory.CreateMyIssuesPage()) { Title = "My Issues"},
+            new CommandItem(jiraPageFactory.CreatePendingReleaseIssuesPage()) { Title = "Pending releases"}
         ];
 
         Settings = _settingsManager.Settings;

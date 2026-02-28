@@ -13,6 +13,8 @@ namespace Jira.Helpers
         ITag CreateStatusTag(string status);
 
         ITag[] CreateTags(JiraIssue issue);
+
+        ITag[] CreateTags(JiraIssue issue, JiraPullRequest pullRequest);
     }
 
     internal sealed class IssueTagFactory : IIssueTagFactory
@@ -127,6 +129,66 @@ namespace Jira.Helpers
                     A = 255,
                 },
             };
+        }
+
+        public ITag[] CreateTags(JiraIssue issue, JiraPullRequest pullRequest)
+        {
+            ArgumentNullException.ThrowIfNull(issue);
+            ArgumentNullException.ThrowIfNull(pullRequest);
+
+            var tags = new List<ITag>();
+            // add status tag
+            tags.AddRange(CreateTags(issue));
+
+            if (pullRequest.Reviewers is not null)
+            {
+                // add review tags
+                foreach (var reviewer in pullRequest.Reviewers)
+                {
+                    var (icon, background, foreground, tooltip) = GetReviewerTagPresentation(reviewer);
+                    var tag = new Tag
+                    {
+                        Text = reviewer.Name ?? string.Empty,
+                        Background = background,
+                        Foreground = foreground,
+                        ToolTip = tooltip,
+                        Icon = new IconInfo(icon),
+                    };
+
+                    tags.Add(tag);
+                }
+            }
+            
+            return tags.ToArray();
+        }
+
+        private static (string Icon, OptionalColor Background, OptionalColor Foreground, string ToolTip) GetReviewerTagPresentation(JiraPullRequestReviewer reviewer)
+        {
+            var status = reviewer.Status?.Trim() ?? string.Empty;
+
+            if (reviewer.Approved || status.Equals("APPROVED", StringComparison.OrdinalIgnoreCase))
+            {
+                return ("✅", GreenBackground, GreenText, "Approved");
+            }
+
+            if (status.Equals("CHANGES_REQUESTED", StringComparison.OrdinalIgnoreCase)
+                || status.Equals("NEEDS_WORK", StringComparison.OrdinalIgnoreCase))
+            {
+                return ("⚠️", RedBackground, RedText, "Changes requested");
+            }
+
+            if (status.Equals("DECLINED", StringComparison.OrdinalIgnoreCase)
+                || status.Equals("REJECTED", StringComparison.OrdinalIgnoreCase))
+            {
+                return ("❌", RedBackground, RedText, "Rejected");
+            }
+
+            if (status.Length > 0)
+            {
+                return ("⏳", GrayBackground, GrayText, status);
+            }
+
+            return ("⏳", GrayBackground, GrayText, "Review pending");
         }
     }
 }

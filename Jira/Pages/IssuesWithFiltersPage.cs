@@ -23,9 +23,12 @@ namespace Jira.Pages
             Filters = filters;
 
             filters.PropChanged += Filters_PropChanged;
-            BuildIssues();
         }
 
+        protected void Initialize()
+        {
+            BuildIssues();
+        }
         private void Filters_PropChanged(object sender, IPropChangedEventArgs args) => RaiseItemsChanged();
 
         protected abstract IListItem CreateIssueItem(JiraIssue issue);

@@ -9,6 +9,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Jira.Helpers;
 using Jira.Services.Dto;
+using Jira.Services.Exceptions;
 using Jira.Services.Mappers;
 using Jira.Services.Models;
 

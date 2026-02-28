@@ -34,7 +34,7 @@ internal sealed class JiraService : IJiraService
 
     public Task<IReadOnlyList<JiraIssue>> GetMyIssuesAsync(CancellationToken cancellationToken = default)
     {
-        var jql = "assignee = currentUser() and status NOT IN (\"Resolved\", \"Closed\", \"Realized\") AND updated >= -2M ORDER BY updated DESC";
+        var jql = "assignee = currentUser() and status NOT IN (\"Resolved\", \"Closed\", \"Realized\") AND updated >= -60d ORDER BY updated DESC";
         return _apiClient.SearchIssuesAsync(jql, cancellationToken: cancellationToken);
     }
 
@@ -63,7 +63,7 @@ internal sealed class JiraService : IJiraService
 
     public Task<IReadOnlyList<JiraIssue>> GetIssuesPendingReleaseAsync(CancellationToken cancellationToken = default)
     {
-        var jql = "assignee = currentUser() and status IN (\"Resolved\", \"Under review\") AND updated >= -2M ORDER BY updated DESC";
+        var jql = "assignee = currentUser() and status IN (\"Resolved\", \"Under review\") AND updated >= -60d ORDER BY updated DESC";
         return _apiClient.SearchIssuesAsync(jql, cancellationToken: cancellationToken);
     }
 }

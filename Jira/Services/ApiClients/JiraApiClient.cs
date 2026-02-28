@@ -144,7 +144,7 @@ internal sealed class JiraApiClient : IJiraApiClient
         var normalizedApplicationType = applicationType switch
         {
             JiraDevelopmentApplicationType.Bitbucket => "bitbucket",
-            JiraDevelopmentApplicationType.GitHub => "github",
+            JiraDevelopmentApplicationType.GitHub => "GitHub",
             _ => throw new ArgumentOutOfRangeException(nameof(applicationType), applicationType, "Unsupported application type."),
         };
 
@@ -156,7 +156,7 @@ internal sealed class JiraApiClient : IJiraApiClient
             JiraJsonSerializerContext.Default.JiraDevStatusIssueDetailResponseDto,
             cancellationToken).ConfigureAwait(false);
 
-        return _mapper.ToDomain(response);
+        return _mapper.ToDomain(response, issueId);
     }
 
     private async Task<T?> GetAsync<T>(string relativePath, JsonTypeInfo<T> typeInfo, CancellationToken cancellationToken)

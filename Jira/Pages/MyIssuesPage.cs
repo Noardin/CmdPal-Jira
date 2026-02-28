@@ -3,10 +3,8 @@ using Jira.Items;
 using Jira.Services;
 using Jira.Services.Models;
 using Microsoft.CommandPalette.Extensions;
-using Microsoft.CommandPalette.Extensions.Toolkit;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
 
 namespace Jira.Pages
@@ -22,6 +20,7 @@ namespace Jira.Pages
             
             _jiraService = jiraService;
             _issueItemFactory = issueItemFactory ?? throw new ArgumentNullException(nameof(issueItemFactory));
+            Initialize();
             
         }
 
