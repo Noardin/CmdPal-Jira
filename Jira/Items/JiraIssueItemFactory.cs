@@ -37,6 +37,6 @@ internal sealed class JiraIssueItemFactory : IJiraIssueItemFactory
 
     public IListItem CreatePRIssueItem(JiraIssue issue, IReadOnlyList<JiraPullRequest> issuePullRequests)
     {
-        return new JiraIssuePullRequestListItem(issue, issuePullRequests, _issueApprovalEvaluator.IsApproved(issue, issuePullRequests), _jiraService, _tagFactory);
+        return new JiraIssuePullRequestListItem(issue, issuePullRequests, _issueApprovalEvaluator.GetStatus(issue, issuePullRequests), _jiraService, _tagFactory);
     }
 }

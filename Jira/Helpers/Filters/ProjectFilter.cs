@@ -10,9 +10,9 @@ namespace Jira.Helpers.Filters
     internal class ProjectFilter : IIssueFilter
     {
         public IIconInfo Icon => new IconInfo(string.Empty);
-        public static string staticId = "IssueFilter-project";
+        public static string StaticId = "IssueFilter-project";
 
-        public string Id => staticId;
+        public string Id => StaticId;
 
         public string Name => "Project grouping";
 

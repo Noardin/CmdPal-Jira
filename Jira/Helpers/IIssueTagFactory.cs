@@ -14,7 +14,7 @@ namespace Jira.Helpers
 
         ITag[] CreateTags(JiraIssue issue);
 
-        ITag[] CreateTags(JiraIssue issue, JiraPullRequest pullRequest);
+        ITag[] CreateTags(JiraIssue issue, JiraPullRequest pullRequest, JiraIssuePullRequestStatus pullRequestStatus);
     }
 
     internal sealed class IssueTagFactory : IIssueTagFactory
@@ -131,18 +131,21 @@ namespace Jira.Helpers
             };
         }
 
-        public ITag[] CreateTags(JiraIssue issue, JiraPullRequest pullRequest)
+        public ITag[] CreateTags(JiraIssue issue, JiraPullRequest pullRequest, JiraIssuePullRequestStatus pullRequestStatus)
         {
             ArgumentNullException.ThrowIfNull(issue);
             ArgumentNullException.ThrowIfNull(pullRequest);
 
             var tags = new List<ITag>();
-            // add status tag
             tags.AddRange(CreateTags(issue));
+            var pullRequestStatusTag = CreatePullRequestStatusTag(pullRequestStatus);
+            if (pullRequestStatusTag is not null)
+            {
+                tags.Add(pullRequestStatusTag);
+            }
 
             if (pullRequest.Reviewers is not null)
             {
-                // add review tags
                 foreach (var reviewer in pullRequest.Reviewers)
                 {
                     var (icon, background, foreground, tooltip) = GetReviewerTagPresentation(reviewer);
@@ -160,6 +163,33 @@ namespace Jira.Helpers
             }
             
             return tags.ToArray();
+        }
+
+        private static ITag? CreatePullRequestStatusTag(JiraIssuePullRequestStatus pullRequestStatus)
+        {
+            var (text, background, foreground) = pullRequestStatus switch
+            {
+                JiraIssuePullRequestStatus.Deployed => ("🔀 Deployed", GreenBackground, GreenText),
+                JiraIssuePullRequestStatus.WaitingDeploy => ("🔀 Waiting deploy", BlueBackground, BlueText),
+                JiraIssuePullRequestStatus.ChangeRequested => ("🔀 Changes requested", RedBackground, RedText),
+                JiraIssuePullRequestStatus.ReadyToMerge => ("🔀 Ready to merge", GreenBackground, GreenText),
+                JiraIssuePullRequestStatus.WaitingReview => ("🔀 Waiting review", AmberBackground, AmberText),
+                JiraIssuePullRequestStatus.Error => ("🔀 Error", RedBackground, RedText),
+                _ => (string.Empty, GrayBackground, GrayText),
+            };
+
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                return null;
+            }
+
+            return new Tag
+            {
+                Text = text,
+                Background = background,
+                Foreground = foreground,
+                ToolTip = "Pull request status",
+            };
         }
 
         private static (string Icon, OptionalColor Background, OptionalColor Foreground, string ToolTip) GetReviewerTagPresentation(JiraPullRequestReviewer reviewer)

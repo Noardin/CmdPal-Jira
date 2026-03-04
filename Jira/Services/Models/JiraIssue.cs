@@ -24,6 +24,8 @@ public sealed class JiraIssue
 
     public JiraDevelopmentApplicationType DevelopmentApplicationType { get; init; } = JiraDevelopmentApplicationType.None;
 
+    public JiraIssuePullRequestStatus PullRequestStatus { get; set; } = JiraIssuePullRequestStatus.None;
+
     public Epic? EpicIssue { get; init; }
     public sealed record Epic(string Key, string DisplayName);
 }

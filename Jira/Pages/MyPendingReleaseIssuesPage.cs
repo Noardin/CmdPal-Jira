@@ -14,15 +14,21 @@ namespace Jira.Pages
     {
         private readonly IJiraService _jiraService;
         private readonly IJiraIssueItemFactory _issueItemFactory;
+        private readonly IJiraIssueApprovalEvaluator _issueApprovalEvaluator;
         // issue.Id -> List<JiraPullRequest>
         private IReadOnlyDictionary<string, IReadOnlyList<JiraPullRequest>> _issuesPullRequestsMap = new Dictionary<string, IReadOnlyList<JiraPullRequest>>();
         public override bool ShowDetails => true;
 
-        public MyPendingReleaseIssuesPage(IJiraService jiraService, IJiraIssueItemFactory issueItemFactory, IIssuePageFilter filters) : base(filters)
+        public MyPendingReleaseIssuesPage(
+            IJiraService jiraService,
+            IJiraIssueItemFactory issueItemFactory,
+            IIssuePageFilter filters,
+            IJiraIssueApprovalEvaluator issueApprovalEvaluator) : base(filters)
         {
 
             _jiraService = jiraService;
             _issueItemFactory = issueItemFactory ?? throw new ArgumentNullException(nameof(issueItemFactory));
+            _issueApprovalEvaluator = issueApprovalEvaluator ?? throw new ArgumentNullException(nameof(issueApprovalEvaluator));
             Initialize();
 
         }
@@ -50,10 +56,21 @@ namespace Jira.Pages
                 pullRequestsMap.Add(pullRequest.Item1, pullRequest.Item2);
             }
 
+            foreach (var issue in issues)
+            {
+                if (!pullRequestsMap.TryGetValue(issue.Id, out var issuePullRequests))
+                {
+                    issue.PullRequestStatus = JiraIssuePullRequestStatus.None;
+                    continue;
+                }
+
+                issue.PullRequestStatus = _issueApprovalEvaluator.GetStatus(issue, issuePullRequests);
+            }
+
             //refresh current pullrequests with newly built map
             _issuesPullRequestsMap = pullRequestsMap;
 
-            return issues;
+            return issues.Where(issue => issue.PullRequestStatus is not JiraIssuePullRequestStatus.None).ToList();
         }
 
         private async Task<(string, IReadOnlyList<JiraPullRequest>)> GetIssuePullRequests(JiraIssue issue)
